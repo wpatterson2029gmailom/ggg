@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP Art History: Global Prehistory Practice Test</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #111111;
+    --border: #222222;
+    --correct-bg: #e6f4ea;
+    --correct-border: #1a7431;
+    --wrong-bg: #fdeaea;
+    --wrong-border: #b3261e;
+    --accent: #1a3a6e;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px 0;
+  }
+  .tracker {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    display: inline-block;
+  }
+  .card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .img-box {
+    width: 100%;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .img-box img {
+    max-width: 100%;
+    max-height: 360px;
+    border: 1px solid #999;
+    border-radius: 8px;
+  }
+  .img-fallback {
+    display: none;
+    padding: 24px;
+    border: 2px dashed #999;
+    border-radius: 8px;
+    font-style: italic;
+    background: #fafafa;
+  }
+  label {
+    display: block;
+    font-weight: bold;
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+  input[type="text"] {
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 10px;
+    border: 2px solid #555;
+    border-radius: 8px;
+  }
+  button {
+    font-size: 1.15rem;
+    padding: 12px 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 2px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+  }
+  button:active { opacity: 0.85; }
+  .field-result {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid;
+    font-size: 1.02rem;
+  }
+  .field-result.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+  }
+  .field-result.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+  }
+  .field-result .status {
+    font-weight: bold;
+  }
+  .field-result .correct-answer {
+    display: block;
+    margin-top: 4px;
+  }
+  .field-name {
+    font-weight: bold;
+  }
+  .score-summary {
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+  .miss-list {
+    margin-bottom: 20px;
+  }
+  .miss-item {
+    border: 2px solid var(--wrong-border);
+    background: var(--wrong-bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .miss-item .work-title {
+    font-weight: bold;
+  }
+  .all-correct {
+    border: 2px solid var(--correct-border);
+    background: var(--correct-bg);
+    border-radius: 8px;
+    padding: 14px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AP Art History: Global Prehistory Practice Test</h1>
+  <div id="app"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Data (do not change) ----
+  var WORKS = [
+    {
+      num: 1,
+      description: "two broken slabs of brown quartzite with a rough charcoal animal drawn across the break.",
+      title: { display: "Apollo 11 Stones", accepted: ["Apollo 11 Stones", "Apollo 11"] },
+      culture: { display: "Prehistoric African", accepted: ["Prehistoric African", "Prehistoric Africa"] },
+      medium: { display: "Charcoal on Stone", accepted: ["Charcoal on Stone"] },
+      date: { display: "25,500–25,300 BCE", accepted: ["25500-25300"] }
+    },
+    {
+      num: 2,
+      description: "a cave wall crowded with overlapping bulls, horses and deer, the largest bull about 17 feet.",
+      title: { display: "Great Hall of the Bulls", accepted: ["Great Hall of the Bulls", "Hall of the Bulls"] },
+      culture: { display: "Prehistoric European", accepted: ["Prehistoric European", "Prehistoric Europe"] },
+      medium: { display: "Rock Painting", accepted: ["Rock Painting", "Cave Painting"] },
+      date: { display: "15,000–13,000 BCE", accepted: ["15000-13000", "15-13"] }
+    },
+    {
+      num: 3,
+      description: "a fossilized pelvis bone carved so it reads as a dog or coyote head.",
+      title: { display: "Camelid Sacrum in the Shape of a Canine", accepted: ["Camelid Sacrum in the Shape of a Canine", "Camelid Sacrum"] },
+      culture: { display: "Prehistoric American", accepted: ["Prehistoric American", "Prehistoric America"] },
+      medium: { display: "Bone", accepted: ["Bone"] },
+      date: { display: "14,000–7,000 BCE", accepted: ["14000-7000", "14-7"] }
+    },
+    {
+      num: 4,
+      description: "a dark painted figure in mid-stride with horns, body covered in dots, small figures around her.",
+      title: { display: "Running Horned Woman", accepted: ["Running Horned Woman"] },
+      culture: { display: "Prehistoric African", accepted: ["Prehistoric African", "Prehistoric Africa"] },
+      medium: { display: "Pigment on Rock", accepted: ["Pigment on Rock"] },
+      date: { display: "6,000–4,000 BCE", accepted: ["6000-4000", "6-4"] }
+    },
+    {
+      num: 5,
+      description: "a tall narrow painted cup, a mountain goat rendered as two enormous curving horns forming a circle.",
+      title: { display: "Beaker with Ibex Motifs", accepted: ["Beaker with Ibex Motifs", "Beaker with Ibex Motif"] },
+      culture: { display: "Prehistoric Middle East", accepted: ["Prehistoric Middle East", "Prehistoric Middle Eastern"] },
+      medium: { display: "Painted Terra Cotta", accepted: ["Painted Terra Cotta", "Painted Terracotta"] },
+      date: { display: "4,200–3,500 BCE", accepted: ["4200-3500"] }
+    },
+    {
+      num: 6,
+      description: "a flat stone slab shaped like a person, two dots for eyes, a long nose, a dagger on the chest.",
+      title: { display: "Anthropomorphic Stele", accepted: ["Anthropomorphic Stele"] },
+      culture: { display: "Prehistoric Middle East", accepted: ["Prehistoric Middle East", "Prehistoric Middle Eastern"] },
+      medium: { display: "Sandstone", accepted: ["Sandstone"] },
+      date: { display: "4,000 BCE", accepted: ["4000"] }
+    },
+    {
+      num: 7,
+      description: "a squared pale green tube with a round hole bored through the middle, stacked faces at the corners.",
+      title: { display: "Jade Cong", accepted: ["Jade Cong"] },
+      culture: { display: "Prehistoric China", accepted: ["Prehistoric China", "Prehistoric Chinese"] },
+      medium: { display: "Carved Jade", accepted: ["Carved Jade"] },
+      date: { display: "3,300–2,200 BCE", accepted: ["3300-2200"] }
+    },
+    {
+      num: 8,
+      description: "a ring of massive upright stones with lintels laid across the top, inside a circular earthwork.",
+      title: { display: "Stonehenge", accepted: ["Stonehenge"] },
+      culture: { display: "Prehistoric European", accepted: ["Prehistoric European", "Prehistoric Europe"] },
+      medium: { display: "Sandstone", accepted: ["Sandstone"] },
+      date: { display: "2,500–1,600 BCE", accepted: ["2500-1600"] }
+    },
+    {
+      num: 9,
+      description: "a small dark grey-brown stone sculpture of a hunched creature with a long curved snout.",
+      title: { display: "The Ambum Stone", accepted: ["The Ambum Stone", "Ambum Stone"] },
+      culture: { display: "Prehistoric Oceania", accepted: ["Prehistoric Oceania"] },
+      medium: { display: "Greywacke", accepted: ["Greywacke"] },
+      date: { display: "1,500 BCE", accepted: ["1500"] }
+    },
+    {
+      num: 10,
+      description: "a small clay figure with two faces sharing one head, three eyes, wide hips and thighs.",
+      title: { display: "Tlatilco Female Figurine", accepted: ["Tlatilco Female Figurine", "Tlatilco Figurine"] },
+      culture: { display: "Prehistoric American", accepted: ["Prehistoric American", "Prehistoric America"] },
+      medium: { display: "Ceramic", accepted: ["Ceramic"] },
+      date: { display: "1,200–900 BCE", accepted: ["1200-900"] }
+    },
+    {
+      num: 11,
+      description: "broken reddish clay sherds covered in fine stamped dots and geometric bands.",
+      title: { display: "Terra Cotta Fragment", accepted: ["Terra Cotta Fragment"] },
+      culture: { display: "Prehistoric Oceania (Lapita)", accepted: ["Prehistoric Oceania (Lapita)", "Prehistoric Oceania", "Lapita"] },
+      medium: { display: "Incised Terra Cotta", accepted: ["Incised Terra Cotta", "Incised Terracotta"] },
+      date: { display: "1,000 BCE", accepted: ["1000"] }
+    }
+  ];
+
+  var FIELD_ORDER = ["title", "culture", "medium", "date"];
+  var FIELD_LABEL = { title: "Title", culture: "Culture", medium: "Medium", date: "Date" };
+
+  // ---- Grading helpers ----
+  function normalizeText(s) {
+    var t = String(s || "").toLowerCase().trim();
+    t = t.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()'"?]/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    if (t === "") return "";
+    var words = t.split(" ").filter(function (w) {
+      return w !== "the" && w !== "of" && w !== "";
+    });
+    return words.join(" ");
+  }
+
+  function normalizeDateInput(s) {
+    var t = String(s || "").toLowerCase();
+    t = t.replace(/bce/g, "");
+    t = t.replace(/bc/g, "");
+    t = t.replace(/,/g, "");
+    t = t.replace(/\s+/g, "");
+    t = t.replace(/[^0-9-]/g, "");
+    t = t.replace(/-+/g, "-").replace(/^-|-$/g, "");
+    return t;
+  }
+
+  function textMatches(input, acceptedList) {
+    var norm = normalizeText(input);
+    if (norm === "") return false;
+    for (var i = 0; i < acceptedList.length; i++) {
+      if (normalizeText(acceptedList[i]) === norm) return true;
+    }
+    return false;
+  }
+
+  function dateMatches(input, acceptedList) {
+    var norm = normalizeDateInput(input);
+    if (norm === "") return false;
+    for (var i = 0; i < acceptedList.length; i++) {
+      var acc = acceptedList[i];
+      if (norm === acc) return true;
+      if (acc.indexOf("-") !== -1) {
+        var parts = acc.split("-");
+        if (parts.length === 2) {
+          var rev = parts[1] + "-" + parts[0];
+          if (norm === rev) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function gradeField(fieldKey, input, work) {
+    if (fieldKey === "date") return dateMatches(input, work.date.accepted);
+    return textMatches(input, work[fieldKey].accepted);
+  }
+
+  // ---- App state ----
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  var state = {
+    queue: [],
+    index: 0,
+    checked: false,
+    fieldResults: null,
+    results: [], // { work, missedFields: [...] }
+    isRetry: false
+  };
+
+  function startRound(works) {
+    state.queue = shuffle(works);
+    state.index = 0;
+    state.checked = false;
+    state.fieldResults = null;
+    state.results = [];
+    render();
+  }
+
+  var app = document.getElementById("app");
+
+  function render() {
+    app.innerHTML = "";
+    if (state.index >= state.queue.length) {
+      renderSummary();
+      return;
+    }
+    var work = state.queue[state.index];
+
+    var tracker = document.createElement("div");
+    tracker.className = "tracker";
+    tracker.textContent = "Question " + (state.index + 1) + " of " + state.queue.length;
+    app.appendChild(tracker);
+
+    var card = document.createElement("div");
+    card.className = "card";
+
+    var imgBox = document.createElement("div");
+    imgBox.className = "img-box";
+    var img = document.createElement("img");
+    img.src = "img" + work.num + ".jpg";
+    img.alt = work.description;
+    var fallback = document.createElement("div");
+    fallback.className = "img-fallback";
+    fallback.textContent = work.description;
+    img.onerror = function () {
+      img.style.display = "none";
+      fallback.style.display = "block";
+    };
+    imgBox.appendChild(img);
+    imgBox.appendChild(fallback);
+    card.appendChild(imgBox);
+
+    var inputs = {};
+    FIELD_ORDER.forEach(function (key) {
+      var label = document.createElement("label");
+      label.setAttribute("for", "input-" + key);
+      label.textContent = FIELD_LABEL[key];
+      card.appendChild(label);
+
+      var input = document.createElement("input");
+      input.type = "text";
+      input.id = "input-" + key;
+      input.autocomplete = "off";
+      input.autocapitalize = "off";
+      input.spellcheck = false;
+      if (state.checked) input.disabled = true;
+      card.appendChild(input);
+      inputs[key] = input;
+
+      if (state.checked) {
+        var res = state.fieldResults[key];
+        var fr = document.createElement("div");
+        fr.className = "field-result " + (res.correct ? "correct" : "wrong");
+        var status = document.createElement("span");
+        status.className = "status";
+        status.textContent = res.correct ? "Correct" : "Incorrect";
+        fr.appendChild(status);
+        if (!res.correct) {
+          var ca = document.createElement("span");
+          ca.className = "correct-answer";
+          ca.textContent = "Correct answer: " + work[key].display;
+          fr.appendChild(ca);
+        }
+        card.appendChild(fr);
+      }
+    });
+
+    var btn = document.createElement("button");
+    if (!state.checked) {
+      btn.textContent = "Check answer";
+      btn.onclick = function () {
+        var fieldResults = {};
+        var missed = [];
+        FIELD_ORDER.forEach(function (key) {
+          var ok = gradeField(key, inputs[key].value, work);
+          fieldResults[key] = { correct: ok };
+          if (!ok) missed.push(key);
+        });
+        state.checked = true;
+        state.fieldResults = fieldResults;
+        state.results.push({ work: work, missedFields: missed });
+        render();
+      };
+    } else {
+      btn.textContent = state.index + 1 < state.queue.length ? "Next" : "See results";
+      btn.onclick = function () {
+        state.index += 1;
+        state.checked = false;
+        state.fieldResults = null;
+        render();
+      };
+    }
+    card.appendChild(btn);
+
+    app.appendChild(card);
+
+    if (!state.checked) {
+      inputs.title.focus();
+    }
+  }
+
+  function renderSummary() {
+    var totalFields = state.queue.length * 4;
+    var scored = 0;
+    var missedWorks = [];
+    state.results.forEach(function (r) {
+      var correctCount = 4 - r.missedFields.length;
+      scored += correctCount;
+      if (r.missedFields.length > 0) missedWorks.push(r);
+    });
+
+    var heading = document.createElement("div");
+    heading.className = "score-summary";
+    heading.textContent = "Score: " + scored + " out of " + totalFields;
+    app.appendChild(heading);
+
+    var list = document.createElement("div");
+    list.className = "miss-list";
+    if (missedWorks.length === 0) {
+      var allGood = document.createElement("div");
+      allGood.className = "all-correct";
+      allGood.textContent = "All fields correct on every work. Great job.";
+      list.appendChild(allGood);
+    } else {
+      missedWorks.forEach(function (r) {
+        var item = document.createElement("div");
+        item.className = "miss-item";
+        var title = document.createElement("div");
+        title.className = "work-title";
+        title.textContent = r.work.title.display;
+        item.appendChild(title);
+        var fields = document.createElement("div");
+        fields.textContent = "Missed: " + r.missedFields.map(function (k) { return FIELD_LABEL[k]; }).join(", ");
+        item.appendChild(fields);
+        list.appendChild(item);
+      });
+    }
+    app.appendChild(list);
+
+    if (missedWorks.length > 0) {
+      var retryBtn = document.createElement("button");
+      retryBtn.textContent = "Retry missed only";
+      retryBtn.onclick = function () {
+        var missedWorkObjs = missedWorks.map(function (r) { return r.work; });
+        state.isRetry = true;
+        startRound(missedWorkObjs);
+      };
+      app.appendChild(retryBtn);
+    }
+
+    var restartBtn = document.createElement("button");
+    restartBtn.textContent = "Start over (all 11 works)";
+    restartBtn.style.marginTop = "12px";
+    restartBtn.onclick = function () {
+      state.isRetry = false;
+      startRound(WORKS);
+    };
+    app.appendChild(restartBtn);
+  }
+
+  startRound(WORKS);
+})();
+</script>
+</body>
+</html>
